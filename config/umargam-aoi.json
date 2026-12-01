@@ -1,0 +1,60 @@
+{
+  "id": "valsad-umargam-3500m",
+  "name": "Umargam working area",
+  "district": "Valsad",
+  "state": "Gujarat",
+  "country": "India",
+  "centre": {
+    "latitude": 20.1578205,
+    "longitude": 72.7885373,
+    "place": "Umargam Ground, Umbergaon Taluka"
+  },
+  "radiusMeters": 3500,
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [72.7885373, 20.1892967],
+        [72.79508, 20.1886918],
+        [72.8013711, 20.1869003],
+        [72.8071687, 20.183991],
+        [72.81225, 20.180076],
+        [72.8164196, 20.1753056],
+        [72.8195174, 20.1698632],
+        [72.8214244, 20.1639582],
+        [72.8220673, 20.1578173],
+        [72.8214218, 20.1516767],
+        [72.8195126, 20.1457724],
+        [72.8164134, 20.1403311],
+        [72.8122432, 20.1355619],
+        [72.8071625, 20.131648],
+        [72.8013663, 20.1287398],
+        [72.7950774, 20.126949],
+        [72.7885373, 20.1263443],
+        [72.7819972, 20.126949],
+        [72.7757083, 20.1287398],
+        [72.7699121, 20.131648],
+        [72.7648314, 20.1355619],
+        [72.7606612, 20.1403311],
+        [72.757562, 20.1457724],
+        [72.7556528, 20.1516767],
+        [72.7550073, 20.1578173],
+        [72.7556502, 20.1639582],
+        [72.7575572, 20.1698632],
+        [72.760655, 20.1753056],
+        [72.7648246, 20.180076],
+        [72.7699059, 20.183991],
+        [72.7757035, 20.1869003],
+        [72.7819946, 20.1886918],
+        [72.7885373, 20.1892967]
+      ]
+    ]
+  },
+  "provenance": {
+    "placeSource": "OpenStreetMap Nominatim node 5745453231",
+    "placeSourceUrl": "https://www.openstreetmap.org/node/5745453231",
+    "administrativeContext": "OpenStreetMap Umbergaon Taluka relation 9673611",
+    "administrativeContextUrl": "https://www.openstreetmap.org/relation/9673611",
+    "geometryNote": "Approximate 3.5 km geodesic working buffer around the sourced place point; not an official municipal or district boundary."
+  }
+}
