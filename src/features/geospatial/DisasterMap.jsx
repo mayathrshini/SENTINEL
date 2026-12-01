@@ -82,6 +82,30 @@ function MapLayers({
           }}
         />
       )}
+      {showFlood && selectedRiskFeature && (
+        <GeoJSON
+          key={`risk-selected-${selectedRiskFeature.properties?.id || selectedRiskFeature.id || 'feature'}`}
+          data={selectedRiskFeature}
+          style={{ color: '#ffcc66', weight: 3, fillColor: '#ffcc66', fillOpacity: 0.12, dashArray: '4 3' }}
+        />
+      )}
+      {Array.isArray(rescueFacilities) && rescueFacilities.map((facility) => (
+        facility?.coordinates ? (
+          <CircleMarker
+            key={`rescue-facility-${facility.id}`}
+            center={[facility.coordinates[1], facility.coordinates[0]]}
+            radius={7}
+            pathOptions={{ color: '#7ee787', fillColor: '#7ee787', fillOpacity: 0.95, weight: 2 }}
+          >
+            <Popup>
+              <strong>{facility.name}</strong><br />
+              Type: {facility.type} ({facility.amenity})<br />
+              Distance: {facility.distanceM != null ? `${(facility.distanceM / 1000).toFixed(2)} km` : 'Not available'}<br />
+              Source: OSM mapped facility (availability not verified)
+            </Popup>
+          </CircleMarker>
+        ) : null
+      ))}
       {showRoads && roads && (
         <GeoJSON
           key="osm-roads"
@@ -139,7 +163,7 @@ function MapLayers({
   )
 }
 
-export default function DisasterMap({ onFloodAssessmentChange }) {
+export default function DisasterMap({ onFloodAssessmentChange, onOsmFeaturesChange, selectedRiskFeature, rescueFacilities = [] }) {
   const [context, setContext] = useState(null)
   const [contextError, setContextError] = useState('')
   const [floodGeoJson, setFloodGeoJson] = useState(null)
@@ -223,6 +247,10 @@ export default function DisasterMap({ onFloodAssessmentChange }) {
     () => context && collection(context.features.filter((feature) => feature.properties?.kind === 'facility')),
     [context],
   )
+
+  useEffect(() => {
+    onOsmFeaturesChange?.(context?.features || null)
+  }, [context, onOsmFeaturesChange])
 
   async function loadFloodGeoJson(event) {
     const file = event.target.files?.[0]

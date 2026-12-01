@@ -13,6 +13,7 @@ import DisasterMap from '../../features/geospatial/DisasterMap.jsx'
 import EvidenceEnginePanel from '../../features/evidence-validation/EvidenceEnginePanel.jsx'
 import { summarizeFloodAssessment } from '../../features/geospatial/floodAssessment.js'
 import { assessFloodRisk } from '../../features/risk-assessment/riskPrioritization.js'
+import { buildEmergencyResponsePlans } from '../../features/rescue-planning/responsePlanning.js'
 
 const activity = []
 const alerts = []
@@ -413,6 +414,70 @@ function RiskPrioritizationPanel({ assessment, osmFeatures, selectedId, onSelect
   )
 }
 
+function RescuePlanningPanel({ assessment, osmFeatures, selectedId, onSelect }) {
+  const plans = useMemo(() => {
+    if (!assessment?.geojson) return []
+    const analysis = assessFloodRisk(assessment.geojson, osmFeatures)
+    return buildEmergencyResponsePlans({ riskAnalysis: analysis, osmFeatures })
+  }, [assessment, osmFeatures])
+
+  const selected = plans.find((p) => p.id === selectedId) || null
+
+  return (
+    <section className="panel rescue-panel" aria-labelledby="rescue-title">
+      <div className="panel-heading">
+        <div>
+          <div className="section-eyebrow">EMERGENCY RESPONSE · EVIDENCE-BASED PLANNING</div>
+          <h2 id="rescue-title">Rescue &amp; response planning</h2>
+        </div>
+        <span className="draft-badge">PLANNING ONLY</span>
+      </div>
+
+      {!assessment?.geojson ? (
+        <p className="panel-empty-state">Upload a flood assessment GeoJSON to generate evidence-based response plans. No live dispatch or fake resources are shown.</p>
+      ) : plans.length === 0 ? (
+        <p className="panel-empty-state">No actionable response plans generated. Risk evidence may be insufficient; review risk prioritization details.</p>
+      ) : (
+        <div className="rescue-content">
+          <div className="rescue-list">
+            {plans.map((plan) => (
+              <button
+                key={plan.id}
+                type="button"
+                className={`rescue-plan-item${selectedId === plan.id ? ' selected' : ''}`}
+                onClick={() => onSelect?.(selectedId === plan.id ? null : plan)}
+                aria-pressed={selectedId === plan.id}
+              >
+                <div className="rescue-plan-head">
+                  <span className="recommendation-number">{plan.priority ?? '—'}</span>
+                  <strong>{plan.category}</strong>
+                  <span>{plan.areaHa.toFixed(2)} ha</span>
+                </div>
+                <div className="rescue-plan-reason">{plan.reasons[0] || plan.recommendation}</div>
+              </button>
+            ))}
+          </div>
+
+          {selected && (
+            <div className="rescue-detail">
+              <h3>Priority zone response plan</h3>
+              <dl className="assessment-meta">
+                <div><dt>Priority / risk</dt><dd>{selected.priority ?? 'Not assigned'} · {selected.category} {selected.score !== null ? `(Score ${selected.score}/100)` : ''}</dd></div>
+                <div><dt>Why prioritized</dt><dd>{selected.reasons.join(' | ')}</dd></div>
+                <div><dt>Recommended actions</dt><dd>{selected.actions.map((a) => `${a.action} [${a.priority}]: ${a.reason}`).join(' || ')}</dd></div>
+                <div><dt>Nearby facilities</dt><dd>{selected.nearbyFacilities.length ? selected.nearbyFacilities.map((f) => `${f.name} (${f.type}, ${f.amenity}, ${(f.distanceM/1000).toFixed(2)} km)`).join(' | ') : 'Unavailable in available OSM data within 5 km'}</dd></div>
+                <div><dt>Road/accessibility</dt><dd>{selected.accessibility.status}. Intersecting roads: {selected.intersectingRoads.length ? selected.intersectingRoads.map((r) => `${r.name} (${r.highway})`).join(', ') : 'None detected by heuristic / unavailable'}. {selected.accessibility.note}</dd></div>
+                <div><dt>Information gaps / verification</dt><dd>{selected.gaps.join(' | ')}</dd></div>
+              </dl>
+            </div>
+          )}
+        </div>
+      )}
+      <div className="panel-disclaimer">Recommendations are rule-based planning support using available GeoJSON/OSM data. Not live dispatch, not verified safe routes, and no invented facilities/resources.</div>
+    </section>
+  )
+}
+
 export default function OverviewDashboard({ search }) {
   const allZones = getZones()
   const [selectedZoneId, setSelectedZoneId] = useState(allZones[0]?.id ?? null)
@@ -442,6 +507,14 @@ export default function OverviewDashboard({ search }) {
     if (index < 0) return null
     return { ...features[index], properties: { ...(features[index].properties || {}), __riskSelected: true } }
   }, [floodAssessment, selectedRiskId])
+
+  const rescuePlans = useMemo(() => {
+    if (!floodAssessment?.geojson) return []
+    const analysis = assessFloodRisk(floodAssessment.geojson, osmFeatures)
+    return buildEmergencyResponsePlans({ riskAnalysis: analysis, osmFeatures })
+  }, [floodAssessment, osmFeatures])
+
+  const selectedRescuePlan = useMemo(() => rescuePlans.find((p) => p.id === selectedRiskId) || null, [rescuePlans, selectedRiskId])
 
   return (
     <div className="dashboard-content" id="overview">
@@ -496,6 +569,7 @@ export default function OverviewDashboard({ search }) {
             }}
             onOsmFeaturesChange={setOsmFeatures}
             selectedRiskFeature={selectedRiskFeature}
+            rescueFacilities={selectedRescuePlan?.nearbyFacilities || []}
           />
           <ActivityPanel />
         </div>
@@ -504,6 +578,13 @@ export default function OverviewDashboard({ search }) {
           <ZoneAssessmentPanel zone={selectedZone} />
         </div>
       </div>
+
+      <RescuePlanningPanel
+        assessment={floodAssessment}
+        osmFeatures={osmFeatures}
+        selectedId={selectedRiskId}
+        onSelect={(item) => setSelectedRiskId(item?.id || null)}
+      />
 
       <EvidenceEnginePanel />
 
