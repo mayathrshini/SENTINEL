@@ -1,4 +1,4 @@
-node_modules/
+﻿node_modules/
 dist/
 coverage/
 .vite/
@@ -9,7 +9,7 @@ coverage/
 .DS_Store
 Thumbs.db
 .sentinel-cache/
-data/
+/data/
 models/
 outputs/
 .venv/
@@ -22,3 +22,5 @@ __pycache__/
 *.tif
 *.tiff
 *.SAFE/
+
+

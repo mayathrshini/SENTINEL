@@ -36,6 +36,8 @@ function MapLayers({
   showAoi,
   showFlood,
   floodGeoJson,
+  selectedRiskFeature,
+  rescueFacilities,
   showRoads,
   roads,
   showBuildings,
@@ -338,6 +340,8 @@ export default function DisasterMap({ onFloodAssessmentChange, onOsmFeaturesChan
             showAoi={showAoi}
             showFlood={showFlood}
             floodGeoJson={floodGeoJson}
+            selectedRiskFeature={selectedRiskFeature}
+            rescueFacilities={rescueFacilities}
             showRoads={showRoads}
             roads={roads}
             showBuildings={showBuildings}
